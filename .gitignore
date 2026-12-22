@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+.env*
+node_modules/
+dist/
+*.sqlite*
+*.joblib
+*.pt
+*.npz
+data/processed/
+.cache/
