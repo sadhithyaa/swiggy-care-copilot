@@ -1,9 +1,11 @@
-import {useState, type FormEvent} from 'react'
+import {lazy, Suspense, useEffect, useRef, useState, type FormEvent} from 'react'
 import {ArrowRight, ClipboardList, FlaskConical, Gauge, RotateCcw} from 'lucide-react'
-import {Pie, PieChart, Cell} from 'recharts'
+
 import {api, choices, type Order, type Risk} from './api'
 import {example} from './example'
-import {Loading, percent, Problem, Review, useTask} from './shared'
+import {Loading, Problem, useTask} from './shared'
+
+const Score = lazy(() => import('./Score'))
 
 type Key = keyof Order
 type Field = [Key, string, {type?: string; min?: number; max?: number; step?: string; pattern?: string; maxLength?: number; placeholder?: string; title?: string}?]
@@ -33,31 +35,14 @@ const groups: [string, Field[]][] = [
 ]
 const options: Partial<Record<Key, readonly string[]>> = {...choices, is_high_value_order: ['0', '1']}
 
-function Score({result}: {result: Risk}) {
-  const angle = Math.PI * result.threshold
-  return <>
-    <div className="flex justify-between items-center mt-5"><strong>{result.order_id}</strong><span className="tag">Model {result.model_version}</span></div>
-    <div className="gauge">
-      <PieChart width={232} height={130}>
-        <Pie data={[{value:result.probability}, {value:1-result.probability}]} dataKey="value"
-             cx={111} cy={110} innerRadius={88} outerRadius={104} startAngle={180} endAngle={0}
-             stroke="none" isAnimationActive={false}>
-          <Cell fill={result.human_review ? '#ff8753' : '#53d9b6'}/><Cell fill="#303b50"/>
-        </Pie>
-        <line x1={116-83*Math.cos(angle)} x2={116-109*Math.cos(angle)}
-              y1={115-83*Math.sin(angle)} y2={115-109*Math.sin(angle)} stroke="white" strokeWidth={2}/>
-      </PieChart>
-      <b>{percent(result.probability)}</b>
-    </div>
-    <p className="text-center">Refund request probability</p>
-    <dl className="details"><div><dt>Review threshold</dt><dd>{percent(result.threshold)}</dd></div>
-      <div><dt>Classification</dt><dd>{result.classification === 'high' ? 'High risk' : 'Below threshold'}</dd></div></dl>
-    <Review flag={result.human_review}/>
-  </>
-}
-
 export function Refund() {
   const task = useTask<Risk>()
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (task.result && window.matchMedia('(max-width: 740px)').matches) {
+      panel.current?.scrollIntoView({block:'start'})
+    }
+  }, [task.result])
   const [source, setSource] = useState<'empty'|'fixture'|'modified'>('empty')
   const [revision, setRevision] = useState(0)
   function load(fixture: boolean) {
@@ -108,8 +93,8 @@ export function Refund() {
         <button className="primary" disabled={task.pending}>{task.pending ? <Loading>Predicting…</Loading> : <>Predict risk <ArrowRight/></>}</button>
       </div>
     </form>
-    <aside className="panel result" aria-live="polite"><h2><Gauge/>Risk assessment</h2>
-      {task.result ? <Score result={task.result}/> : <div className="empty"><ClipboardList/>{task.pending ? 'Scoring this order…' : 'Submit order details to see the predicted probability and review threshold.'}</div>}
+    <aside ref={panel} className="panel result" aria-live="polite"><h2><Gauge/>Risk assessment</h2>
+      {task.result ? <Suspense fallback={<Loading>Loading assessment…</Loading>}><Score result={task.result}/></Suspense> : <div className="empty"><ClipboardList/>{task.pending ? 'Scoring this order…' : 'Submit order details to see the predicted probability and review threshold.'}</div>}
       <p className="note">High risk recommends human review. It never automatically denies a refund.</p>
     </aside>
   </div>

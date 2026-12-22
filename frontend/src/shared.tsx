@@ -34,7 +34,9 @@ export function Loading({children}: {children: string}) {
   return <span role="status" className="inline-flex items-center gap-2"><LoaderCircle className="animate-spin" size={17}/>{children}</span>
 }
 
-export const percent = (value: number) => (value * 100).toFixed(2) + '%'
+export const percent = (value: number) =>
+  value > 0.99995 && value < 1 ? '>99.99%' :
+  value > 0 && value < 0.00005 ? '<0.01%' : (value * 100).toFixed(2) + '%'
 export const readable = (id: string) => id.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
 
 export function Review({flag}: {flag: boolean}) {
