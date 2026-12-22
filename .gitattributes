@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+data/raw/* -text
+src/generate_data.py -text
+data/processed/*.csv text eol=lf
+*.md text eol=lf
+data/raw/*.md -text

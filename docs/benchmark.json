@@ -1,0 +1,11 @@
+{
+  "python": "3.11.9",
+  "orders": 4000,
+  "timed_calls": 100,
+  "single_total_ms": 990.988199991989,
+  "single_mean_ms": 9.90988199991989,
+  "batch_ms": 163.24000000895467,
+  "batch_mean_ms": 0.04081000000223867,
+  "memory_max_error_20": 0.0,
+  "csv_max_error_4000": 0.0
+}
